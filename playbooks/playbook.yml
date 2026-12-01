@@ -1,5 +1,5 @@
 ---
-- name: Configure MongoDB server with persistent LVM storage
+- name: Configure MongoDB, persistent storage and Nginx
   hosts: mongodb
   become: true
   gather_facts: true
@@ -7,3 +7,4 @@
   roles:
     - disk
     - mongodb
+    - nginx

@@ -1,0 +1,20 @@
+---
+# Nginx package configuration
+nginx_package: nginx
+nginx_service: nginx
+
+# Website configuration
+nginx_document_root: /var/www/mywebsite
+nginx_index_file: index.html
+
+# Network configuration
+nginx_port: 8080
+nginx_server_name: _
+
+# Nginx configuration paths
+nginx_config_file: /etc/nginx/sites-available/mywebsite
+nginx_enabled_link: /etc/nginx/sites-enabled/mywebsite
+
+# Website content
+nginx_website_title: "My Ansible Managed Website"
+nginx_website_message: "Welcome! This website is managed using Ansible."

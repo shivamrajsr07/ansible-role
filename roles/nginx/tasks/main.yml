@@ -1,0 +1,66 @@
+---
+# Install Nginx
+- name: Install Nginx package
+  ansible.builtin.apt:
+    name: "{{ nginx_package }}"
+    state: present
+    update_cache: true
+
+# Create website document root
+- name: Create website document root
+  ansible.builtin.file:
+    path: "{{ nginx_document_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# Deploy website HTML
+- name: Deploy website index page
+  ansible.builtin.copy:
+    dest: "{{ nginx_document_root }}/{{ nginx_index_file }}"
+    content: |
+      <!DOCTYPE html>
+      <html>
+      <head>
+          <title>{{ nginx_website_title }}</title>
+      </head>
+      <body>
+          <h1>{{ nginx_website_message }}</h1>
+          <p>Deployed using Ansible Nginx Role.</p>
+      </body>
+      </html>
+    owner: root
+    group: root
+    mode: "0644"
+
+# Deploy Nginx virtual host configuration
+- name: Deploy Nginx server configuration
+  ansible.builtin.template:
+    src: default.conf.j2
+    dest: "{{ nginx_config_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload Nginx
+
+# Enable Nginx website configuration
+- name: Enable Nginx website
+  ansible.builtin.file:
+    src: "{{ nginx_config_file }}"
+    dest: "{{ nginx_enabled_link }}"
+    state: link
+  notify: Reload Nginx
+
+# Validate Nginx configuration
+- name: Validate Nginx configuration
+  ansible.builtin.command:
+    cmd: nginx -t
+  changed_when: false
+
+# Start and enable Nginx service
+- name: Start and enable Nginx
+  ansible.builtin.systemd:
+    name: "{{ nginx_service }}"
+    state: started
+    enabled: true
