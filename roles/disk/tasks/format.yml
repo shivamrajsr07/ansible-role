@@ -1,0 +1,20 @@
+---
+- name: Verify MongoDB data filesystem
+  ansible.builtin.command:
+    cmd: "blkid -o value -s TYPE /dev/{{ storage_vg_name }}/{{ storage_data_lv_name }}"
+  register: storage_data_filesystem
+  check_mode: false
+  changed_when: false
+  failed_when: >-
+    storage_data_filesystem.rc != 0 or
+    storage_data_filesystem.stdout != storage_filesystem
+
+- name: Verify MongoDB log filesystem
+  ansible.builtin.command:
+    cmd: "blkid -o value -s TYPE /dev/{{ storage_vg_name }}/{{ storage_log_lv_name }}"
+  register: storage_log_filesystem
+  check_mode: false
+  changed_when: false
+  failed_when: >-
+    storage_log_filesystem.rc != 0 or
+    storage_log_filesystem.stdout != storage_filesystem

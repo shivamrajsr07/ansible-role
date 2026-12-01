@@ -1,0 +1,8 @@
+
+[mongodb]
+mongodb-vm ansible_host=ansible-mongodb-vm ansible_user=shivam
+
+[mongodb:vars]
+ansible_ssh_private_key_file=/Users/shivam.raj/.ssh/ansible_mongodb_key
+ansible_connection=ssh
+ansible_ssh_common_args=-o ProxyCommand="gcloud compute start-iap-tunnel ansible-mongodb-vm 22 --listen-on-stdin --project=terraform-atlantis-shivam-2026 --zone=asia-south1-a"

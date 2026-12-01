@@ -1,0 +1,32 @@
+---
+- name: Create MongoDB data mount directory
+  ansible.builtin.file:
+    path: "{{ storage_data_mount }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create MongoDB log mount directory
+  ansible.builtin.file:
+    path: "{{ storage_log_mount }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Mount MongoDB data logical volume
+  ansible.posix.mount:
+    path: "{{ storage_data_mount }}"
+    src: "/dev/{{ storage_vg_name }}/{{ storage_data_lv_name }}"
+    fstype: "{{ storage_filesystem }}"
+    opts: "{{ storage_mount_options }}"
+    state: mounted
+
+- name: Mount MongoDB log logical volume
+  ansible.posix.mount:
+    path: "{{ storage_log_mount }}"
+    src: "/dev/{{ storage_vg_name }}/{{ storage_log_lv_name }}"
+    fstype: "{{ storage_filesystem }}"
+    opts: "{{ storage_mount_options }}"
+    state: mounted

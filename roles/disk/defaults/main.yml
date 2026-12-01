@@ -1,0 +1,34 @@
+---
+# GCP persistent disk configuration
+storage_disk_name: "ansible-mongodb-data-disk"
+storage_disk_size_gb: 10
+storage_disk_type: "pd-standard"
+storage_project_id: "terraform-atlantis-shivam-2026"
+storage_zone: "asia-south1-a"
+storage_vm_name: "ansible-mongodb-vm"
+storage_device_name: "mongodb-data-disk"
+
+# Existing Linux disk device. Do not change.
+storage_disk_device: "/dev/sdb"
+storage_pv_device: "/dev/sdb"
+
+# LVM Volume Group
+storage_vg_name: "mongodb_vg"
+
+# Logical Volumes
+storage_data_lv_name: "mongodb_data_lv"
+storage_log_lv_name: "mongodb_log_lv"
+
+# Logical Volume allocation
+storage_data_percentage: "70%VG"
+storage_log_percentage: "100%FREE"
+
+# Filesystem configuration
+storage_filesystem: "ext4"
+
+# Mount directories
+storage_data_mount: "/data"
+storage_log_mount: "/log"
+
+# Mount options
+storage_mount_options: "defaults"

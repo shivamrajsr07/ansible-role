@@ -1,0 +1,133 @@
+---
+# Find the existing disk in the configured GCP zone
+- name: Find existing MongoDB persistent disk
+  ansible.builtin.command:
+    argv:
+      - gcloud
+      - compute
+      - disks
+      - list
+      - --project={{ storage_project_id }}
+      - --zones={{ storage_zone }}
+      - --filter=name={{ storage_disk_name }}
+      - --format=value(name)
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  register: storage_disk_lookup
+  changed_when: false
+
+# Create the disk only when it does not exist
+- name: Create MongoDB persistent disk if missing
+  ansible.builtin.command:
+    argv:
+      - gcloud
+      - compute
+      - disks
+      - create
+      - "{{ storage_disk_name }}"
+      - --project={{ storage_project_id }}
+      - --zone={{ storage_zone }}
+      - --size={{ storage_disk_size_gb }}GB
+      - --type={{ storage_disk_type }}
+  delegate_to: localhost
+  become: false
+  changed_when: true
+  when: storage_disk_name not in storage_disk_lookup.stdout_lines
+
+# Retrieve and validate the disk
+- name: Retrieve MongoDB persistent disk details
+  ansible.builtin.command:
+    argv:
+      - gcloud
+      - compute
+      - disks
+      - describe
+      - "{{ storage_disk_name }}"
+      - --project={{ storage_project_id }}
+      - --zone={{ storage_zone }}
+      - --format=json
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  register: storage_disk_details
+  changed_when: false
+
+- name: Verify MongoDB persistent disk
+  ansible.builtin.assert:
+    that:
+      - (storage_disk_details.stdout | from_json).sizeGb | int == storage_disk_size_gb | int
+      - (storage_disk_details.stdout | from_json).status == "READY"
+    fail_msg: "MongoDB disk is not ready or its capacity does not match."
+
+# Inspect existing VM disk attachments
+- name: Check MongoDB VM disk attachments
+  ansible.builtin.command:
+    argv:
+      - gcloud
+      - compute
+      - instances
+      - describe
+      - "{{ storage_vm_name }}"
+      - --project={{ storage_project_id }}
+      - --zone={{ storage_zone }}
+      - --format=json
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  register: storage_mongodb_vm_info
+  changed_when: false
+
+# Attach the disk only when it is not already attached
+- name: Attach MongoDB persistent disk if missing
+  ansible.builtin.command:
+    argv:
+      - gcloud
+      - compute
+      - instances
+      - attach-disk
+      - "{{ storage_vm_name }}"
+      - --disk={{ storage_disk_name }}
+      - --device-name={{ storage_device_name }}
+      - --project={{ storage_project_id }}
+      - --zone={{ storage_zone }}
+  delegate_to: localhost
+  become: false
+  changed_when: true
+  when: >-
+    storage_device_name not in
+    (((storage_mongodb_vm_info.stdout | from_json).disks)
+    | map(attribute='deviceName') | list)
+
+# Refresh VM information after the attachment task
+- name: Refresh MongoDB VM disk information
+  ansible.builtin.command:
+    argv:
+      - gcloud
+      - compute
+      - instances
+      - describe
+      - "{{ storage_vm_name }}"
+      - --project={{ storage_project_id }}
+      - --zone={{ storage_zone }}
+      - --format=json
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  register: storage_mongodb_vm_info_after
+  changed_when: false
+
+# Confirm the expected disk attachment
+- name: Confirm MongoDB persistent disk attachment
+  ansible.builtin.assert:
+    that:
+      - >-
+        storage_device_name in
+        (((storage_mongodb_vm_info_after.stdout | from_json).disks)
+        | map(attribute='deviceName') | list)
+      - >-
+        storage_disk_name in
+        (((storage_mongodb_vm_info_after.stdout | from_json).disks)
+        | map(attribute='source') | map('basename') | list)
+    fail_msg: "MongoDB persistent disk attachment could not be confirmed."
+    success_msg: "MongoDB persistent disk is correctly attached."

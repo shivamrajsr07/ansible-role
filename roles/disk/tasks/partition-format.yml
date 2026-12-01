@@ -1,0 +1,16 @@
+---
+- name: Verify existing LVM physical volume
+  ansible.builtin.command:
+    cmd: "pvs {{ storage_pv_device }}"
+  register: storage_partition_pv_check
+  check_mode: false
+  changed_when: false
+  failed_when: storage_partition_pv_check.rc != 0
+
+- name: Verify existing LVM volume group
+  ansible.builtin.command:
+    cmd: "vgs {{ storage_vg_name }}"
+  register: storage_partition_vg_check
+  check_mode: false
+  changed_when: false
+  failed_when: storage_partition_vg_check.rc != 0

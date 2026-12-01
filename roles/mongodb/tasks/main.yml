@@ -1,0 +1,85 @@
+---
+# Install required packages for MongoDB repository
+- name: Install MongoDB repository dependencies
+  ansible.builtin.apt:
+    name:
+      - gnupg
+      - curl
+      - ca-certificates
+    state: present
+    update_cache: false
+
+# Check whether MongoDB signing key already exists
+- name: Check MongoDB GPG signing key
+  ansible.builtin.stat:
+    path: /usr/share/keyrings/mongodb-server-8.0.asc
+  register: mongodb_gpg_key
+
+# Download MongoDB official signing key only if missing
+- name: Download MongoDB 8.0 GPG signing key
+  ansible.builtin.get_url:
+    url: https://pgp.mongodb.com/server-8.0.asc
+    dest: /usr/share/keyrings/mongodb-server-8.0.asc
+    mode: "0644"
+  when: not mongodb_gpg_key.stat.exists
+
+# Add official MongoDB APT repository
+- name: Add MongoDB official APT repository
+  ansible.builtin.deb822_repository:
+    name: mongodb-org-8.0
+    types:
+      - deb
+    uris:
+      - https://repo.mongodb.org/apt/debian
+    suites:
+      - bookworm/mongodb-org/8.0
+    components:
+      - main
+    architectures:
+      - amd64
+      - arm64
+    signed_by: /usr/share/keyrings/mongodb-server-8.0.asc
+    state: present
+
+# Install MongoDB 8.0
+- name: Install MongoDB 8.0
+  ansible.builtin.apt:
+    name: "{{ mongodb_package }}"
+    state: present
+    update_cache: false
+
+# Create MongoDB data directory
+- name: Create MongoDB data directory
+  ansible.builtin.file:
+    path: "{{ mongodb_data_directory }}"
+    state: directory
+    owner: "{{ mongodb_user }}"
+    group: "{{ mongodb_group }}"
+    mode: "0750"
+
+# Create MongoDB log directory
+- name: Create MongoDB log directory
+  ansible.builtin.file:
+    path: "{{ mongodb_log_directory }}"
+    state: directory
+    owner: "{{ mongodb_user }}"
+    group: "{{ mongodb_group }}"
+    mode: "0750"
+
+# Deploy MongoDB configuration
+- name: Deploy MongoDB configuration
+  ansible.builtin.template:
+    src: mongod.conf.j2
+    dest: "{{ mongodb_config_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart MongoDB
+
+# Start and enable MongoDB service
+- name: Start and enable MongoDB
+  ansible.builtin.systemd:
+    name: "{{ mongodb_service }}"
+    state: started
+    enabled: true
+    daemon_reload: true

@@ -1,0 +1,16 @@
+---
+# Verify or provision the GCP persistent disk first
+- name: Verify GCP persistent disk
+  ansible.builtin.import_tasks: create-attach-disk.yml
+
+# Verify existing LVM resources
+- name: Verify existing LVM resources
+  ansible.builtin.import_tasks: partition-format.yml
+
+# Verify existing filesystem types
+- name: Verify existing filesystem types
+  ansible.builtin.import_tasks: format.yml
+
+# Configure persistent mounts
+- name: Configure persistent mounts
+  ansible.builtin.import_tasks: mount-configure.yml

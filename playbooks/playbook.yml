@@ -1,0 +1,9 @@
+---
+- name: Configure MongoDB server with persistent LVM storage
+  hosts: mongodb
+  become: true
+  gather_facts: true
+
+  roles:
+    - disk
+    - mongodb

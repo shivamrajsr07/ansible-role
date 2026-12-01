@@ -1,0 +1,26 @@
+---
+# MongoDB installation settings
+mongodb_version: "8.0"
+mongodb_package: "mongodb-org"
+mongodb_service: "mongod"
+
+# Operating system repository settings
+mongodb_repo_distribution: "bookworm"
+mongodb_repo_component: "main"
+mongodb_repo_url: "https://repo.mongodb.org/apt/debian"
+
+# MongoDB network settings
+mongodb_port: 27017
+mongodb_bind_ip: "127.0.0.1"
+
+# MongoDB storage settings
+mongodb_data_directory: "/data/db"
+mongodb_log_directory: "/log/mongodb"
+mongodb_log_file: "/log/mongodb/mongod.log"
+
+# MongoDB user and group
+mongodb_user: "mongodb"
+mongodb_group: "mongodb"
+
+# MongoDB configuration file
+mongodb_config_file: "/etc/mongod.conf"

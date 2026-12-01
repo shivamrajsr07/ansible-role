@@ -1,0 +1,7 @@
+---
+- name: Restart MongoDB
+  ansible.builtin.systemd:
+    name: mongod
+    state: restarted
+    enabled: true
+    daemon_reload: true

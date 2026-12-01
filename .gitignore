@@ -1,0 +1,36 @@
+
+# Ansible cache and temporary files
+.ansible/
+*.retry
+
+# Ansible Vault secrets
+.vault_password
+.vault_pass
+vault/
+vault.yml
+vault.yaml
+
+# SSH private keys and credentials
+*.pem
+*.key
+*_key
+id_rsa
+id_ed25519
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# Editor temporary files
+*.swp
+*.swo
+*~
+
+# Terraform state and local files
+.terraform/
+*.tfstate
+*.tfstate.*
